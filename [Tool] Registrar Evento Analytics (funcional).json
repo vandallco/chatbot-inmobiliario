@@ -1,0 +1,465 @@
+{
+  "name": "[Tool] Registrar Evento Analytics",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "wf06-n01",
+      "name": "Trigger Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a01",
+              "name": "event_id",
+              "value": "={{ 'EVT-' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "a02",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a03",
+              "name": "fecha",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "a04",
+              "name": "hora",
+              "value": "={{ $now.toFormat('HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "a05",
+              "name": "event_type",
+              "value": "={{ $json.evento || 'mensaje_procesado' }}",
+              "type": "string"
+            },
+            {
+              "id": "a06",
+              "name": "conversation_id",
+              "value": "={{ $json.chat_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a07",
+              "name": "user_id",
+              "value": "={{ $json.user_id || $json.chat_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a08",
+              "name": "user_name",
+              "value": "={{ $json.user_name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a09",
+              "name": "sesion_id",
+              "value": "={{ $json.chat_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a10",
+              "name": "propiedad_id",
+              "value": "={{ $json.propiedad_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a11",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a12",
+              "name": "visita_id",
+              "value": "={{ $json.visita_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a13",
+              "name": "resultado",
+              "value": "={{ $json.resultado || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a14",
+              "name": "metadata",
+              "value": "={{ $json.metadata || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "0e96c736-7450-4d31-8aca-89c21c6f6ac6",
+              "name": "canal",
+              "value": "WhatsApp",
+              "type": "string"
+            },
+            {
+              "id": "60b4e332-39ff-4cfa-8104-c6771f0734dc",
+              "name": "asesor",
+              "value": "Hook",
+              "type": "string"
+            },
+            {
+              "id": "e9a1f102-997e-48f6-9e05-94b0855ae9ed",
+              "name": "valor",
+              "value": "={{ $json.valor || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "586050c3-1577-44be-9025-723a03c0cd50",
+              "name": "business_id",
+              "value": "={{ $json.user_id || $json.chat_id || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf06-n02",
+      "name": "Preparar Evento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1yQg1lWjQiBexI7kWNlL2h_oh3lbyEoW6BqcQO_xjjuQ",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_3_Analytics",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yQg1lWjQiBexI7kWNlL2h_oh3lbyEoW6BqcQO_xjjuQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 171893518,
+          "mode": "list",
+          "cachedResultName": "Eventos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yQg1lWjQiBexI7kWNlL2h_oh3lbyEoW6BqcQO_xjjuQ/edit#gid=171893518"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.event_id }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "fecha": "={{ $json.fecha }}",
+            "hora": "={{ $json.hora }}",
+            "event_type": "={{ $json.event_type }}",
+            "conversation_id": "={{ $json.conversation_id }}",
+            "user_id": "={{ $json.user_id }}",
+            "user_name": "={{ $json.user_name }}",
+            "sesion_id": "={{ $json.sesion_id }}",
+            "propiedad_id": "={{ $json.propiedad_id }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "visita_id": "={{ $json.visita_id }}",
+            "resultado": "={{ $json.resultado }}",
+            "metadata": "={{ $json.metadata }}",
+            "canal": "={{ $json.canal }}",
+            "asesor": "={{ $json.asesor }}",
+            "valor": "={{ $json.valor }}",
+            "business_id": "={{ $json.business_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_name",
+              "displayName": "user_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sesion_id",
+              "displayName": "sesion_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "propiedad_id",
+              "displayName": "propiedad_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "visita_id",
+              "displayName": "visita_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resultado",
+              "displayName": "resultado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "metadata",
+              "displayName": "metadata",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asesor",
+              "displayName": "asesor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "valor",
+              "displayName": "valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "business_id",
+              "displayName": "business_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "wf06-n03",
+      "name": "Guardar Evento en Analytics",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        528,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b01",
+              "name": "status",
+              "value": "ok",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf06-n04",
+      "name": "Respuesta OK",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        784,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger Entrada": {
+      "main": [
+        [
+          {
+            "node": "Preparar Evento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Evento": {
+      "main": [
+        [
+          {
+            "node": "Guardar Evento en Analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Evento en Analytics": {
+      "main": [
+        [
+          {
+            "node": "Respuesta OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "55322b7f-3873-4b9f-aa34-16f07b138e09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "OHHV4aTEAvdLODHM",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T00:09:26.318Z",
+      "createdAt": "2026-03-10T00:09:26.318Z",
+      "id": "reZPu4ba3Sgnwgh9",
+      "name": "sub-workflow-1.1"
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "name": "WF-09 Recordatorio Visitas",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/30 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "wf09-trigger-001",
+      "name": "Cada 30 Minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tz = 'America/Argentina/Buenos_Aires';\n\nreturn $input.all().map(item => {\n  const e = item.json;\n  const start = DateTime.fromISO(e.start.dateTime, { zone: tz });\n  const desc = e.description || '';\n\n  const nombre = (desc.match(/Cliente:\\s*(.+)/)?.[1] || '').trim();\n  const telefono = (desc.match(/Tel:\\s*(.+)/)?.[1] || '').trim();\n  const propiedad = (desc.match(/Propiedad:\\s*(.+)/)?.[1] || '').trim();\n  const visitaId = (desc.match(/ID Visita:\\s*(.+)/)?.[1] || '').trim();\n\n  return {\n    json: {\n      summary: e.summary || '',\n      nombre,\n      telefono,\n      propiedad,\n      visitaId,\n      direccion: e.location || propiedad,\n      fecha_legible: start.setLocale('es').toFormat(\"EEEE d 'de' MMMM\"),\n      hora_legible: start.toFormat('HH:mm'),\n      eventId: e.id,\n    }\n  };\n});\n"
+      },
+      "id": "wf09-filtrar-001",
+      "name": "Filtrar Visitas 2-3hs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 685326581,
+          "mode": "list",
+          "cachedResultName": "Visitas"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "visita_id": "={{ $('Filtrar Visitas 2-3hs').item.json.visitaId }}",
+            "recordatorio_enviado": "SI",
+            "recordatorio_fecha": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "visita_id"
+          ],
+          "schema": [
+            {
+              "id": "visita_id",
+              "displayName": "visita_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_enviado",
+              "displayName": "recordatorio_enviado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "recordatorio_fecha",
+              "displayName": "recordatorio_fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "wf09-sheets-update-001",
+      "name": "Marcar Recordatorio Enviado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        960,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "sendTo": "laupro10@gmail.com",
+        "subject": "=⏰ Visita a las {{ $json.hora_legible }} — {{ $json.nombre }}",
+        "message": "=<p>Tenés una visita próxima:</p>\n\n<table style=\"border-collapse:collapse;margin:12px 0\">\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Cliente</td><td>{{ $json.nombre }}</td></tr>\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Teléfono</td><td>{{ $json.telefono }}</td></tr>\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Propiedad</td><td>{{ $json.propiedad }}</td></tr>\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Fecha</td><td>{{ $json.fecha_legible }}</td></tr>\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Hora</td><td>{{ $json.hora_legible }}</td></tr>\n  <tr><td style=\"padding:4px 12px 4px 0;font-weight:bold\">Dirección</td><td>{{ $json.direccion }}</td></tr>\n</table>\n\n<p><strong>Mensaje sugerido para WhatsApp:</strong></p>\n\n<blockquote style=\"background:#f0f0f0;padding:12px;border-left:4px solid #25D366;margin:12px 0\">\nHola {{ $json.nombre }}, te escribo para recordarte que hoy a las {{ $json.hora_legible }} tenemos la visita en {{ $json.direccion }}. ¿Seguimos en pie? 🏠\n</blockquote>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        752,
+        0
+      ],
+      "id": "00233a53-fc71-41b3-a04f-a0710b8636a1",
+      "name": "Send a message",
+      "webhookId": "e2cdb549-ef55-42cf-8c25-bd3be277d174",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "iAqFcM3HihvSuPF0",
+          "name": "Gmail account - pruebas"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "axesociety1@gmail.com",
+          "mode": "list",
+          "cachedResultName": "axesociety1@gmail.com"
+        },
+        "timeMin": "={{ $now.plus(2, 'hours').toISO() }}",
+        "timeMax": "={{ $now.plus(3, 'hours').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        0
+      ],
+      "id": "95a604ef-c1ab-4b70-b35e-162c4cc77b77",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "oxpynsiECuhqCh7D",
+          "name": "Google Calendar account - pruebas"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cada 30 Minutos": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar Visitas 2-3hs": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Marcar Recordatorio Enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Visitas 2-3hs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "b47a9df0-52dc-441e-be31-1dca4d7e7277",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "rCxescllDpoCwCle",
+  "tags": []
+}

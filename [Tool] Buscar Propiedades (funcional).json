@@ -1,0 +1,251 @@
+{
+  "name": "[Tool] Buscar Propiedades",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p01",
+              "name": "tipo_operacion",
+              "value": "={{ ($json.tipo_operacion || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p02",
+              "name": "tipo_inmueble",
+              "value": "={{ ($json.tipo_inmueble || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p03",
+              "name": "zona",
+              "value": "={{ ($json.zona || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p04",
+              "name": "precio_maximo",
+              "value": "={{ parseInt(String($json.precio_maximo || '0').replace(/\\./g, '').replace(',', '')) || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "p05",
+              "name": "habitaciones_minimas",
+              "value": "={{ parseInt($json.habitaciones_minimas) || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "p06",
+              "name": "moneda",
+              "value": "={{ ($json.moneda || 'ARS').toUpperCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p07",
+              "name": "mascotas",
+              "value": "={{ ($json.mascotas || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p08",
+              "name": "amoblado",
+              "value": "={{ ($json.amoblado || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p09",
+              "name": "cochera",
+              "value": "={{ ($json.cochera || '').toLowerCase().trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "p10",
+              "name": "amenidades_extra",
+              "value": "={{ ($json.amenidades_extra || '').toLowerCase().trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf02-n02",
+      "name": "Preparar Filtros",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11KoWDb90OYjEJT0yVB0IQEkeZqQwIPC4TsZvpCsvfAg",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_1_Catalogo_inmobiliaria_demo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11KoWDb90OYjEJT0yVB0IQEkeZqQwIPC4TsZvpCsvfAg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 592617883,
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_1_Catalogo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11KoWDb90OYjEJT0yVB0IQEkeZqQwIPC4TsZvpCsvfAg/edit#gid=592617883"
+        },
+        "options": {}
+      },
+      "id": "wf02-n03",
+      "name": "Leer Propiedades",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        528,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true,
+      "notes": "Configura: documentId con el ID de tu Spreadsheet de Catálogo (tab Propiedades)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============================================================\n// Filtrar y Formatear Propiedades — v4 (amenidades flexibles)\n// ============================================================\n\nfunction parsePrice(val) {\n  const s = String(val || '0').trim().replace(/\\./g, '').replace(',', '.');\n  return parseFloat(s) || 0;\n}\n\nconst filtros = $('Preparar Filtros').first().json;\nconst tipo_operacion   = filtros.tipo_operacion   || '';\nconst tipo_inmueble    = filtros.tipo_inmueble    || '';\nconst zona             = filtros.zona             || '';\nconst precio_maximo    = filtros.precio_maximo    || 0;\nconst hab_min          = filtros.habitaciones_minimas || 0;\nconst moneda           = filtros.moneda || 'ARS';\nconst mascotas         = filtros.mascotas  || '';\nconst amoblado         = filtros.amoblado  || '';\nconst cochera          = filtros.cochera   || '';\nconst amenidades_extra = filtros.amenidades_extra || '';\n\n// Amenidades pedidas como array (ej: \"gimnasio,pileta\" → ['gimnasio','pileta'])\nconst amenidades_pedidas = amenidades_extra\n  ? amenidades_extra.split(',').map(a => a.trim()).filter(Boolean)\n  : [];\n\n// Umbral: más del doble del presupuesto = absurdo, no mostrar\nconst UMBRAL_ABSURDO = 2.00;\n\n// ============================================================\n// MAPA DE SINÓNIMOS\n// clave = término canónico que aparece en el sheet\n// valor = array de palabras que el usuario puede decir\n// ============================================================\nconst SINONIMOS = {\n  'gym':          ['gym', 'gimnasio', 'fitness', 'ejercicio', 'sport'],\n  'pileta':       ['pileta', 'piscina', 'pool', 'natacion', 'natación', 'nadar'],\n  'parrilla':     ['parrilla', 'asador', 'bbq', 'barbacoa', 'barbecue', 'quincho', 'asado'],\n  'cochera':      ['cochera', 'garage', 'garaje', 'estacionamiento', 'parking', 'auto'],\n  'garage':       ['garage', 'garaje', 'cochera', 'estacionamiento', 'parking'],\n  'terraza':      ['terraza', 'azotea', 'rooftop', 'deck', 'techo'],\n  'jardín':       ['jardín', 'jardin', 'garden', 'verde', 'pasto', 'patio exterior'],\n  'laundry':      ['laundry', 'lavandería', 'lavanderia', 'lavadero', 'lavadora'],\n  'sum':          ['sum', 'salon', 'salón', 'salon de usos multiples', 'salon comun'],\n  'ascensor':     ['ascensor', 'elevador', 'lift'],\n  'seguridad 24h':['seguridad', 'vigilancia', '24h', 'guardia', 'seguridad 24'],\n  'balcón':       ['balcon', 'balcón', 'balcony'],\n  'amoblado':     ['amoblado', 'amueblado', 'furnished', 'mobiliario', 'muebles'],\n  'depósito':     ['depósito', 'deposito', 'storage', 'bodega', 'guardamuebles'],\n};\n\n// Dada una palabra del usuario, devuelve los sinónimos canónicos a buscar en el sheet\nfunction sinonimosParaBuscar(termino) {\n  const t = termino.toLowerCase().trim();\n  for (const [canonico, sinonimos] of Object.entries(SINONIMOS)) {\n    if (sinonimos.some(s => t.includes(s) || s.includes(t))) {\n      // Devolver TODOS los sinónimos de esa clave (incluyendo el canónico)\n      return sinonimos.concat([canonico]);\n    }\n  }\n  // Si no está en el mapa, buscar el término tal cual\n  return [t];\n}\n\n// ¿La propiedad tiene esta amenidad (por sinónimos)?\nfunction tieneAmenidad(p, termino) {\n  const am = String(p.amenidades || '').toLowerCase();\n  return sinonimosParaBuscar(termino).some(s => am.includes(s));\n}\n\n// Score de amenidades_extra pedidas\nfunction calcScoreAmenidades(p) {\n  return amenidades_pedidas.filter(a => tieneAmenidad(p, a)).length;\n}\n\n// --- Helpers ---\nconst zonasNS = ['norte', 'sur'];\nfunction fmtZona(z) {\n  return zonasNS.includes((z || '').toLowerCase().trim()) ? 'zona ' + z : (z || '');\n}\nfunction getPrice(p) {\n  return moneda === 'USD' ? parsePrice(p['precio 1']) : parsePrice(p['precio 2']);\n}\nfunction pctSobre(p) {\n  if (!precio_maximo) return 0;\n  return Math.round(((getPrice(p) - precio_maximo) / precio_maximo) * 100);\n}\nfunction noEsAbsurdo(p) {\n  if (!precio_maximo) return true;\n  return getPrice(p) <= precio_maximo * UMBRAL_ABSURDO;\n}\nfunction cumpleZona(p) {\n  if (!zona) return true;\n  return String(p.zona || '').toLowerCase().trim().includes(zona);\n}\nfunction cumplePrecio(p) {\n  if (!precio_maximo) return true;\n  return getPrice(p) <= precio_maximo;\n}\nfunction cumpleDorm(p) {\n  if (!hab_min) return true;\n  return parseInt(p.dormitorios || 0) >= hab_min;\n}\nfunction calcScore(p) {\n  const am = String(p.amenidades || '').toLowerCase();\n  return (amoblado === 'si' && am.includes('amoblado') ? 1 : 0)\n       + (cochera   === 'si' && am.includes('cochera')  ? 1 : 0)\n       + calcScoreAmenidades(p);\n}\nfunction sortByBest(arr) {\n  return [...arr].sort((a, b) => {\n    const s = calcScore(b) - calcScore(a);\n    if (s !== 0) return s;\n    if (precio_maximo) return Math.abs(getPrice(a) - precio_maximo) - Math.abs(getPrice(b) - precio_maximo);\n    return 0;\n  });\n}\nfunction sortByPrice(arr) {\n  if (!precio_maximo) return arr;\n  return [...arr].sort((a, b) => Math.abs(getPrice(a) - precio_maximo) - Math.abs(getPrice(b) - precio_maximo));\n}\nfunction formatProp(p, etiqueta) {\n  const precioUSD = parseInt(parsePrice(p['precio 1'])).toLocaleString('es-AR');\n  const precioARS = parseInt(parsePrice(p['precio 2'])).toLocaleString('es-AR');\n  const am = String(p.amenidades || '').trim();\n  const tag = etiqueta ? ` [${etiqueta}]` : '';\n  return `${p.tipo_propiedad} en ${p.direccion} (ID: ${p.ID})${tag}\\n` +\n    `Ubicacion: ${p.ubicacion}\\n` +\n    `Precio: USD ${precioUSD} / ARS ${precioARS} | ${p.operacion}\\n` +\n    `${p.dormitorios} dorm | ${p.banos} banos | ${p.metros_cuadrados}m2` +\n    (am ? `\\nAmenidades: ${am}` : '') +\n    `\\n${p.descripcion}` +\n    (p.link ? `\\n${p.link}` : '');\n}\nfunction buildNotasAgente(resultado) {\n  const notas = [];\n  if (amoblado === 'si' && !resultado.some(p => String(p.amenidades || '').toLowerCase().includes('amoblado')))\n    notas.push('ninguna listada esta amoblada — mencionalo al cliente');\n  if (cochera === 'si' && !resultado.some(p => String(p.amenidades || '').toLowerCase().includes('cochera')))\n    notas.push('ninguna listada incluye cochera — mencionalo al cliente');\n  // Amenidades extra pedidas\n  for (const amenidad of amenidades_pedidas) {\n    if (!resultado.some(p => tieneAmenidad(p, amenidad)))\n      notas.push(`ninguna listada tiene ${amenidad} — mencionalo al cliente`);\n  }\n  return notas.length ? `\\n\\n[NOTA AGENTE: ${notas.join('; ')}]` : '';\n}\n\n// --- Pool base: solo disponibles ---\nconst disponibles = $input.all()\n  .map(i => i.json)\n  .filter(p => String(p.disponibilidad || '').toLowerCase().trim() === 'disponible');\n\n// Filtros operativos que SIEMPRE se aplican\nfunction baseFilter(arr) {\n  let r = [...arr];\n  if (tipo_operacion) r = r.filter(p => String(p.operacion || '').toLowerCase().includes(tipo_operacion));\n  if (tipo_inmueble)  r = r.filter(p => String(p.tipo_propiedad || '').toLowerCase().includes(tipo_inmueble));\n  if (hab_min > 0)    r = r.filter(p => cumpleDorm(p));\n  if (mascotas === 'si') r = r.filter(p => String(p.amenidades || '').toLowerCase().includes('mascotas'));\n  return r;\n}\n\nconst base = baseFilter(disponibles);\n\n// ============================================================\n// PASO 1: Coincidencia EXACTA (zona + precio + dorm todos ok)\n// ============================================================\nconst exactas = base.filter(p => cumpleZona(p) && cumplePrecio(p));\n\nif (exactas.length >= 1) {\n  const resultado = sortByBest(exactas).slice(0, 3);\n  const lista = resultado.map(p => formatProp(p, null)).join('\\n\\n---\\n\\n');\n  return [{ json: {\n    resultado: 'encontradas',\n    cantidad: resultado.length,\n    propiedades_ids: resultado.map(p => p.ID).join(','),\n    mensaje: lista + buildNotasAgente(resultado)\n  }}];\n}\n\n// ============================================================\n// PASO 2: ALTERNATIVAS\n// ============================================================\nconst altEnZona = zona\n  ? base.filter(p => cumpleZona(p) && noEsAbsurdo(p))\n  : [];\nconst altOtraZona = base.filter(p => !cumpleZona(p) && cumplePrecio(p));\nconst altMenosDorm = (hab_min > 0 && zona)\n  ? (() => {\n      let r = disponibles;\n      if (tipo_operacion) r = r.filter(p => String(p.operacion || '').toLowerCase().includes(tipo_operacion));\n      if (tipo_inmueble)  r = r.filter(p => String(p.tipo_propiedad || '').toLowerCase().includes(tipo_inmueble));\n      if (mascotas === 'si') r = r.filter(p => String(p.amenidades || '').toLowerCase().includes('mascotas'));\n      return r.filter(p => cumpleZona(p) && cumplePrecio(p) && !cumpleDorm(p));\n    })()\n  : [];\n\nif (altEnZona.length > 0) {\n  const resultado = sortByPrice(altEnZona).slice(0, 3);\n  const lista = resultado.map(p => {\n    const pct = pctSobre(p);\n    const tag = pct > 0 ? `+${pct}% sobre presupuesto` : null;\n    return formatProp(p, tag);\n  }).join('\\n\\n---\\n\\n');\n  const enc = zona\n    ? `No encontre opciones en ${fmtZona(zona)} dentro de tu presupuesto. Estas son las mas cercanas de la zona, pero superan el monto indicado:\\n\\n`\n    : `No encontre opciones exactas. Estas son las mas cercanas disponibles:\\n\\n`;\n  return [{ json: {\n    resultado: 'alternativas_zona',\n    cantidad: resultado.length,\n    propiedades_ids: resultado.map(p => p.ID).join(','),\n    mensaje: enc + lista + buildNotasAgente(resultado) +\n      `\\n\\n[NOTA AGENTE: estas propiedades superan el presupuesto del cliente — pregunta si quiere ajustar presupuesto, cambiar zona u otros criterios]`\n  }}];\n}\n\nif (altOtraZona.length > 0) {\n  const resultado = sortByBest(altOtraZona).slice(0, 3);\n  const zonasAlt = [...new Set(resultado.map(p => String(p.zona || '').trim()).filter(z => z))];\n  const lista = resultado.map(p => {\n    const zonaReal = String(p.zona || '').trim();\n    return formatProp(p, `Zona: ${zonaReal}`);\n  }).join('\\n\\n---\\n\\n');\n  const enc = zona\n    ? `No tengo opciones en ${fmtZona(zona)} con ese presupuesto. Encontre opciones dentro del presupuesto en ${zonasAlt.map(fmtZona).join(', ')}:\\n\\n`\n    : `No encontre opciones exactas. Alternativas disponibles:\\n\\n`;\n  return [{ json: {\n    resultado: 'alternativas_precio',\n    cantidad: resultado.length,\n    propiedades_ids: resultado.map(p => p.ID).join(','),\n    mensaje: enc + lista + buildNotasAgente(resultado) +\n      `\\n\\n[NOTA AGENTE: estas propiedades estan en zona distinta a la pedida — presenta la zona de cada una y pregunta si el cliente prefiere ajustar zona o presupuesto]`\n  }}];\n}\n\nif (altMenosDorm.length > 0) {\n  const resultado = sortByBest(altMenosDorm).slice(0, 3);\n  const lista = resultado.map(p => {\n    const dormReal = p.dormitorios || '?';\n    return formatProp(p, `${dormReal} dorm (pediste ${hab_min}+)`);\n  }).join('\\n\\n---\\n\\n');\n  return [{ json: {\n    resultado: 'alternativas_dorm',\n    cantidad: resultado.length,\n    propiedades_ids: resultado.map(p => p.ID).join(','),\n    mensaje: `No encontre propiedades con ${hab_min}+ dormitorios en ${fmtZona(zona || 'la zona')} con ese presupuesto. Hay opciones con menos dormitorios:\\n\\n` +\n      lista + buildNotasAgente(resultado) +\n      `\\n\\n[NOTA AGENTE: estas propiedades tienen menos dormitorios que los pedidos — mencionalo al cliente y pregunta si acepta]`\n  }}];\n}\n\n// ============================================================\n// PASO 3: SIN COINCIDENCIAS\n// ============================================================\nconst enZonaTotal = zona ? (() => {\n  let r = disponibles;\n  if (tipo_operacion) r = r.filter(p => String(p.operacion || '').toLowerCase().includes(tipo_operacion));\n  if (tipo_inmueble)  r = r.filter(p => String(p.tipo_propiedad || '').toLowerCase().includes(tipo_inmueble));\n  return r.filter(p => cumpleZona(p)).length;\n})() : 0;\n\nconst conPresTotal = precio_maximo ? (() => {\n  let r = disponibles;\n  if (tipo_operacion) r = r.filter(p => String(p.operacion || '').toLowerCase().includes(tipo_operacion));\n  if (tipo_inmueble)  r = r.filter(p => String(p.tipo_propiedad || '').toLowerCase().includes(tipo_inmueble));\n  return r.filter(p => cumplePrecio(p)).length;\n})() : 0;\n\nlet diagnostico = '';\nif (zona && enZonaTotal > 0)\n  diagnostico += ` En ${fmtZona(zona)} hay ${enZonaTotal} propiedad(es) pero con precios distintos.`;\nif (precio_maximo && conPresTotal > 0)\n  diagnostico += ` Dentro del presupuesto hay ${conPresTotal} propiedad(es) en otras zonas.`;\n\nreturn [{ json: {\n  resultado: 'sin_coincidencias_exactas',\n  cantidad: 0,\n  propiedades_ids: '',\n  mensaje: `No encontre coincidencias exactas, pero si hay alternativas cercanas. ¿Queres que priorice presupuesto, zona o dormitorios?` +\n    (diagnostico\n      ? `\\n\\n[NOTA AGENTE:${diagnostico} Pregunta al cliente que quiere priorizar antes de volver a buscar.]`\n      : `\\n\\n[NOTA AGENTE: no hay propiedades disponibles que combinen todos esos criterios — pregunta al cliente que quiere ajustar]`)\n}}];\n"
+      },
+      "id": "wf02-n04",
+      "name": "Filtrar y Formatear",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r01",
+              "name": "resultado",
+              "value": "={{ $json.resultado }}",
+              "type": "string"
+            },
+            {
+              "id": "r02",
+              "name": "cantidad",
+              "value": "={{ $json.cantidad }}",
+              "type": "number"
+            },
+            {
+              "id": "r03",
+              "name": "propiedades_ids",
+              "value": "={{ $json.propiedades_ids || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "r04",
+              "name": "respuesta",
+              "value": "={{ $json.mensaje }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf02-n05",
+      "name": "Respuesta Propiedades",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        304
+      ],
+      "id": "13ce4465-37a6-4789-9629-518a6aa163af",
+      "name": "Trigger Entrada"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Preparar Filtros": {
+      "main": [
+        [
+          {
+            "node": "Leer Propiedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Propiedades": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y Formatear",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y Formatear": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Propiedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Entrada": {
+      "main": [
+        [
+          {
+            "node": "Preparar Filtros",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "e0971ef0-6975-4735-91ab-d459fd0c0bd4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "5ZDlxy41aabpMTzE",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T00:09:26.318Z",
+      "createdAt": "2026-03-10T00:09:26.318Z",
+      "id": "reZPu4ba3Sgnwgh9",
+      "name": "sub-workflow-1.1"
+    }
+  ]
+}

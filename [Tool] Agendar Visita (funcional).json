@@ -1,0 +1,887 @@
+{
+  "name": "[Tool] Agendar Visita",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "v01",
+              "name": "visita_id",
+              "value": "=VIS-{{ $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "v04",
+              "name": "propiedad_id",
+              "value": "={{ $json.propiedad_id }}",
+              "type": "string"
+            },
+            {
+              "id": "v06",
+              "name": "hora_visita",
+              "value": "={{ DateTime.fromISO($json.fecha_hora, {zone: 'America/Argentina/Buenos_Aires'}).toFormat('HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "v09",
+              "name": "fecha_visita",
+              "value": "={{ DateTime.fromISO($json.fecha_hora, {zone: 'America/Argentina/Buenos_Aires'}).toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "e731611b-b762-494d-87a7-086f4cc81b68",
+              "name": "estado_visita",
+              "value": "Pendiente",
+              "type": "string"
+            },
+            {
+              "id": "d605a4df-177f-4db2-8fdd-5c1c5438fa1e",
+              "name": "canal",
+              "value": "WhatsApp",
+              "type": "string"
+            },
+            {
+              "id": "8be82791-46c9-41cb-bb84-bf643ae25026",
+              "name": "notas",
+              "value": "={{ $json.notas || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9b1b477a-a9da-4bc6-84b0-151c0363d842",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c5aa56d4-3a0a-40ad-8600-794b160de046",
+              "name": "fecha_creacion",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "b6e5d2b9-b663-4431-84d9-0bcfe3bea070",
+              "name": "asesor",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "v08",
+              "name": "endDateTime",
+              "value": "={{ DateTime.fromISO($json.fecha_hora, {zone: 'America/Argentina/Buenos_Aires'}).plus({ minutes: parseInt($json.duracion_minutos || 60) }).toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "e0f9174b-9f6a-4ecf-a161-0bdf124d243f",
+              "name": "nombre_cliente",
+              "value": "={{ $json.nombre_cliente || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4401c3a5-48a2-4818-bce6-217707741761",
+              "name": "telefono_cliente",
+              "value": "={{ $json.telefono_cliente || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "207cdff3-0ec9-4dd3-8ff4-c81b83fed28b",
+              "name": "propiedad_nombre",
+              "value": "={{ $json.propiedad_nombre || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8878b171-5a18-4769-b3d6-3592af1e6cc4",
+              "name": "fecha_hora",
+              "value": "={{ DateTime.fromISO($json.fecha_hora, {zone: 'America/Argentina/Buenos_Aires'}).toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "fl01",
+              "name": "fecha_legible",
+              "value": "={{ $json.fecha_legible || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "conv-id-001",
+              "name": "conversation_id",
+              "value": "={{ $json.conversation_id || '' }}",
+              "type": "string"
+            }
+          ],
+          "assignments[7]": null
+        },
+        "options": {}
+      },
+      "id": "wf04-n02",
+      "name": "Preparar Datos Visita",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1648,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "axesociety1@gmail.com",
+          "mode": "list",
+          "cachedResultName": "axesociety1@gmail.com"
+        },
+        "limit": 10,
+        "options": {
+          "timeMin": "={{ $json.fecha_hora }}",
+          "timeMax": "={{ $json.endDateTime }}"
+        }
+      },
+      "id": "wf04-n03",
+      "name": "Obtener Eventos del Slot",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        -80
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "oxpynsiECuhqCh7D",
+          "name": "Google Calendar account - pruebas"
+        }
+      },
+      "continueOnFail": true,
+      "notes": "Configura: calendarId con el ID de tu Google Calendar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const eventos = $input.all();\nconst datos = $('Preparar Datos Visita').first().json;\n\n// Filter out empty items (from alwaysOutputData when calendar returns no events)\n// and cancelled events. Only count real events with an ID.\nconst eventosReales = eventos.filter(e => e.json && e.json.id && e.json.status !== 'cancelled');\nconst slotOcupado = eventosReales.length > 0;\n\nreturn [{\n  json: {\n    ...datos,\n    disponible: !slotOcupado,\n    eventos_en_slot: eventosReales.length\n  }\n}];"
+      },
+      "id": "wf04-n04",
+      "name": "Verificar Disponibilidad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "s1",
+              "leftValue": "={{ $json.disponible }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf04-n05",
+      "name": "Slot Disponible",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nd01",
+              "name": "status",
+              "value": "no_disponible",
+              "type": "string"
+            },
+            {
+              "id": "nd02",
+              "name": "mensaje",
+              "value": "=El horario solicitado ({{ $json.fecha_hora }}) no está disponible. Por favor elige otro día u hora.",
+              "type": "string"
+            }
+          ],
+          "assignments[1]": {
+            "value": "=El horario solicitado ({{ $json.fecha_hora }}) no está disponible. Por favor elegí otro día u hora."
+          }
+        },
+        "options": {}
+      },
+      "id": "wf04-n06",
+      "name": "Slot No Disponible",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2544,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "axesociety1@gmail.com",
+          "mode": "list",
+          "cachedResultName": "axesociety1@gmail.com"
+        },
+        "start": "={{ $json.fecha_hora }}",
+        "end": "={{ $json.endDateTime }}",
+        "additionalFields": {
+          "description": "=Cliente: {{ $json.nombre_cliente }}\nTel: {{ $json.telefono_cliente }}\nPropiedad: {{ $json.propiedad_nombre }} (ID: {{ $json.propiedad_id }})\nFecha: {{ $json.fecha_hora }}\nID Visita: {{ $json.visita_id }}",
+          "summary": "=Visita: {{ $json.propiedad_nombre }} - {{ $json.nombre_cliente }}"
+        }
+      },
+      "id": "wf04-n07",
+      "name": "Crear Evento Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1,
+      "position": [
+        2544,
+        -176
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "oxpynsiECuhqCh7D",
+          "name": "Google Calendar account - pruebas"
+        }
+      },
+      "notes": "Configura: calendarId con el ID de tu Google Calendar"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_2_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 685326581,
+          "mode": "list",
+          "cachedResultName": "Visitas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit#gid=685326581"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "visita_id": "={{ $('Preparar Datos Visita').first().json.visita_id }}",
+            "lead_id": "={{ $('Preparar Datos Visita').first().json.lead_id }}",
+            "nombre_cliente": "={{ $('Preparar Datos Visita').first().json.nombre_cliente }}",
+            "telefono_cliente": "={{ $('Preparar Datos Visita').first().json.telefono_cliente }}",
+            "propiedad_id": "={{ $('Preparar Datos Visita').first().json.propiedad_id }}",
+            "propiedad_nombre": "={{ $('Preparar Datos Visita').first().json.propiedad_nombre }}",
+            "fecha_visita": "={{ $('Preparar Datos Visita').first().json.fecha_visita }}",
+            "hora_visita": "={{ $('Preparar Datos Visita').first().json.hora_visita }}",
+            "estado_visita": "={{ $('Preparar Datos Visita').first().json.estado_visita }}",
+            "canal": "={{ $('Preparar Datos Visita').first().json.canal }}",
+            "asesor": "={{ $('Preparar Datos Visita').first().json.asesor }}",
+            "notas": "={{ $('Preparar Datos Visita').first().json.notas }}",
+            "fecha_creacion": "={{ $('Preparar Datos Visita').first().json.fecha_creacion }}",
+            "conversation_id": "={{ $('Preparar Datos Visita').first().json.conversation_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "visita_id",
+              "displayName": "visita_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre_cliente",
+              "displayName": "nombre_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telefono_cliente",
+              "displayName": "telefono_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "propiedad_id",
+              "displayName": "propiedad_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "propiedad_nombre",
+              "displayName": "propiedad_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_visita",
+              "displayName": "fecha_visita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "hora_visita",
+              "displayName": "hora_visita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado_visita",
+              "displayName": "estado_visita",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "asesor",
+              "displayName": "asesor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notas",
+              "displayName": "notas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "wf04-n08",
+      "name": "Registrar Visita en CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        2768,
+        -176
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cv01",
+              "name": "status",
+              "value": "agendada",
+              "type": "string"
+            },
+            {
+              "id": "cv02",
+              "name": "visita_id",
+              "value": "={{ $('Preparar Datos Visita').first().json.visita_id }}",
+              "type": "string"
+            },
+            {
+              "id": "cv03",
+              "name": "mensaje",
+              "value": "=✅ Visita agendada exitosamente.\n🏠 Propiedad: {{ $('Preparar Datos Visita').first().json.propiedad_nombre }}\n📅 Fecha: {{ $('Preparar Datos Visita').first().json.fecha_legible }}\n🔎 ID de visita: {{ $('Preparar Datos Visita').first().json.visita_id }}\n\nTe recordaremos el día anterior.",
+              "type": "string"
+            }
+          ],
+          "assignments[2]": {
+            "value": "=✅ Visita agendada exitosamente.\n🏠 Propiedad: {{ $('Preparar Datos Visita').first().json.propiedad_nombre }}\n📅 Fecha: {{ $('Preparar Datos Visita').first().json.fecha_legible }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "wf04-n09",
+      "name": "Confirmacion Visita",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2992,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "wf04-n01",
+      "name": "Trigger Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tz = 'America/Argentina/Buenos_Aires';\nconst ahora = DateTime.now().setZone(tz);\n\nconst fechaTexto = ($json.fecha_texto || '').toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();\nconst horaTexto = ($json.hora_texto || '10').toLowerCase().trim();\n\n// Parsear hora\nlet hora = 10, minutos = 0;\nconst horaMatch = horaTexto.match(/(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|hs)?/);\nif (horaMatch) {\n  hora = parseInt(horaMatch[1]);\n  minutos = parseInt(horaMatch[2] || 0);\n  if (horaMatch[3] === 'pm' && hora < 12) hora += 12;\n  if (horaMatch[3] === 'am' && hora === 12) hora = 0;\n}\n\n// Parsear fecha\nconst DIAS = { lunes:1, martes:2, miercoles:3, jueves:4, viernes:5, sabado:6, domingo:7 };\nconst MESES = { enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6,\n                julio:7, agosto:8, septiembre:9, octubre:10, noviembre:11, diciembre:12 };\n\nlet fechaFinal = null;\n\nif (/^ma.ana$/.test(fechaTexto)) {\n  fechaFinal = ahora.plus({ days: 1 });\n} else if (fechaTexto === 'hoy') {\n  fechaFinal = ahora;\n} else if (/pasado/.test(fechaTexto)) {\n  fechaFinal = ahora.plus({ days: 2 });\n} else if (/semana/.test(fechaTexto)) {\n  fechaFinal = ahora.plus({ weeks: 1 });\n} else {\n  const diaKey = Object.keys(DIAS).find(d => fechaTexto.includes(d));\n  const numMatch = fechaTexto.match(/\\b(\\d{1,2})\\b/);\n  const mesKey = Object.keys(MESES).find(m => fechaTexto.includes(m));\n\n  if (diaKey && numMatch) {\n    const numDia = parseInt(numMatch[1]);\n    let candidata = ahora.set({ day: numDia });\n    if (candidata <= ahora) candidata = candidata.plus({ months: 1 });\n    fechaFinal = candidata;\n  } else if (numMatch && mesKey) {\n    const numDia = parseInt(numMatch[1]);\n    const numMes = MESES[mesKey];\n    let candidata = ahora.set({ month: numMes, day: numDia });\n    if (candidata <= ahora) candidata = candidata.plus({ years: 1 });\n    fechaFinal = candidata;\n  } else if (numMatch) {\n    const numDia = parseInt(numMatch[1]);\n    let candidata = ahora.set({ day: numDia });\n    if (candidata <= ahora) candidata = candidata.plus({ months: 1 });\n    fechaFinal = candidata;\n  } else if (diaKey) {\n    const diaObj = DIAS[diaKey];\n    let diasHasta = diaObj - ahora.weekday;\n    if (diasHasta <= 0) diasHasta += 7;\n    fechaFinal = ahora.plus({ days: diasHasta });\n  }\n}\n\nif (!fechaFinal) {\n  return [{ json: {\n    ...$json,\n    parse_error: true,\n    mensaje_error: 'No entendí la fecha \"' + $json.fecha_texto + '\". Podés decime el día y la hora? Por ejemplo: \"el lunes a las 10am\" o \"mañana a las 15hs\".'\n  }}];\n}\n\nfechaFinal = fechaFinal.set({ hour: hora, minute: minutos, second: 0, millisecond: 0 });\nif (fechaFinal <= ahora) fechaFinal = fechaFinal.plus({ days: 1 });\n\nconst mesesES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];\nconst diasES = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];\nconst fechaLegible = diasES[fechaFinal.weekday % 7] + ' ' + fechaFinal.day + ' de ' + mesesES[fechaFinal.month - 1] + ' a las ' + String(hora).padStart(2,'0') + ':' + String(minutos).padStart(2,'0');\n\nreturn [{ json: {\n  ...$json,\n  fecha_hora: fechaFinal.toISO(),\n  fecha_legible: fechaLegible,\n  parse_error: false\n}}];"
+      },
+      "id": "wf04-n10",
+      "name": "Parsear Fecha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "p1",
+              "leftValue": "={{ $json.parse_error }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf04-n11",
+      "name": "Fecha Parseada OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        528,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ef01",
+              "name": "status",
+              "value": "error_fecha",
+              "type": "string"
+            },
+            {
+              "id": "ef02",
+              "name": "mensaje",
+              "value": "={{ $json.mensaje_error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf04-n12",
+      "name": "Error Fecha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const tz = 'America/Argentina/Buenos_Aires';\nconst fechaHora = $json.fecha_hora;\n\nif (!fechaHora) {\n  return [{ json: { ...$json, horario_ok: false, mensaje_error: 'No pude determinar la fecha. Decime el día y horario, por ejemplo: el lunes a las 14hs.' } }];\n}\n\nconst dt = DateTime.fromISO(fechaHora, { zone: tz });\nconst diaSemana = dt.weekday;\nconst hora = dt.hour;\n\nif (diaSemana > 5) {\n  const nombres = ['','lunes','martes','miércoles','jueves','viernes','sábado','domingo'];\n  return [{ json: { ...$json, horario_ok: false, mensaje_error: 'Las visitas son de lunes a viernes. El ' + nombres[diaSemana] + ' no tenemos turnos. Qué día te queda mejor?' } }];\n}\n\nif (hora < 11 || hora > 16) {\n  return [{ json: { ...$json, horario_ok: false, mensaje_error: 'Los turnos para visitas son de 11 a 16hs (la última cita es a las 16hs). Te queda bien algún horario en ese rango?' } }];\n}\n\nreturn [{ json: { ...$json, horario_ok: true } }];"
+      },
+      "id": "validar-horario-001",
+      "name": "Validar Horario Visita",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "horario-check",
+              "leftValue": "={{ $json.horario_ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "horario-valido-001",
+      "name": "Horario Valido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        976,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "error-horario-001",
+      "name": "Error Horario",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        1200,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_2_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1419014455,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit#gid=1419014455"
+        },
+        "options": {}
+      },
+      "id": "leer-leads-av-01",
+      "name": "Leer Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1200,
+        -80
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizarTelefono(tel) {\n  let t = String(tel || '').replace(/[\\s\\-()]/g, '');\n  t = t.replace(/^\\+?549?/, '');\n  return t.slice(-10);\n}\n\nconst leads = $input.all().map(item => item.json);\nconst datosVisita = $('Validar Horario Visita').first().json;\nconst telefonoCliente = normalizarTelefono(datosVisita.telefono_cliente);\n\nconst leadEncontrado = leads.find(lead => {\n  const telLead = normalizarTelefono(lead.telefono);\n  return telLead.length >= 8 && telLead === telefonoCliente;\n});\n\nreturn [{ json: { ...datosVisita, lead_id: leadEncontrado?.lead_id || '' } }];"
+      },
+      "id": "resolver-leadid-av-01",
+      "name": "Resolver lead_id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1424,
+        -80
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Preparar Datos Visita": {
+      "main": [
+        [
+          {
+            "node": "Obtener Eventos del Slot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Eventos del Slot": {
+      "main": [
+        [
+          {
+            "node": "Verificar Disponibilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Disponibilidad": {
+      "main": [
+        [
+          {
+            "node": "Slot Disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slot Disponible": {
+      "main": [
+        [
+          {
+            "node": "Crear Evento Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slot No Disponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Evento Calendar": {
+      "main": [
+        [
+          {
+            "node": "Registrar Visita en CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Visita en CRM": {
+      "main": [
+        [
+          {
+            "node": "Confirmacion Visita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger Entrada": {
+      "main": [
+        [
+          {
+            "node": "Parsear Fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear Fecha": {
+      "main": [
+        [
+          {
+            "node": "Fecha Parseada OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fecha Parseada OK?": {
+      "main": [
+        [
+          {
+            "node": "Validar Horario Visita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Horario Visita": {
+      "main": [
+        [
+          {
+            "node": "Horario Valido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Horario Valido?": {
+      "main": [
+        [
+          {
+            "node": "Leer Leads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Horario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Leads": {
+      "main": [
+        [
+          {
+            "node": "Resolver lead_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver lead_id": {
+      "main": [
+        [
+          {
+            "node": "Preparar Datos Visita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "binaryMode": "separate"
+  },
+  "versionId": "3be82684-d369-46d9-8e3d-95177883b625",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "LvIz8FiRZIhEUSlb",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T00:09:26.318Z",
+      "createdAt": "2026-03-10T00:09:26.318Z",
+      "id": "reZPu4ba3Sgnwgh9",
+      "name": "sub-workflow-1.1"
+    }
+  ]
+}

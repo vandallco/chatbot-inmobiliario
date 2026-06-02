@@ -1,0 +1,326 @@
+{
+  "name": "[Tool] Derivar a Humano",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "wf05-n01",
+      "name": "Trigger Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "n00",
+              "name": "derivacion_id",
+              "value": "=DER-{{ $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "n01",
+              "name": "nombre_cliente",
+              "value": "={{ $json.nombre_cliente || 'Cliente' }}",
+              "type": "string"
+            },
+            {
+              "id": "n02",
+              "name": "motivo",
+              "value": "={{ $json.motivo || 'Solicitud del usuario' }}",
+              "type": "string"
+            },
+            {
+              "id": "n03",
+              "name": "resumen",
+              "value": "={{ $json.resumen_conversacion || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "n04",
+              "name": "chat_id",
+              "value": "={{ $json.chat_id_usuario || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "n05",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "n07",
+              "name": "estado",
+              "value": "Pendiente",
+              "type": "string"
+            },
+            {
+              "id": "n06",
+              "name": "mensaje_alerta",
+              "value": "=🚨 *DERIVACIÓN A AGENTE REQUERIDA*\n\n👤 *Cliente:* {{ $json.nombre_cliente || 'Desconocido' }}\n📋 *Motivo:* {{ $json.motivo || 'Solicitud del usuario' }}\n📝 *Resumen:* {{ $json.resumen_conversacion || 'Sin resumen disponible' }}\n\n⏰ *Hora:* {{ $now.format('dd/MM/yyyy HH:mm') }}\n🔗 Chat ID: {{ $json.chat_id_usuario }}",
+              "type": "string"
+            }
+          ],
+          "assignments[5]": {
+            "value": "=🚨 <b>DERIVACIÓN A AGENTE REQUERIDA</b>\n\n👤 <b>Cliente:</b> {{ $json.nombre_cliente || 'Desconocido' }}\n📋 <b>Motivo:</b> {{ $json.motivo || 'Solicitud del usuario' }}\n📝 <b>Resumen:</b> {{ $json.resumen_conversacion || 'Sin resumen disponible' }}\n\n⏰ <b>Hora:</b> {{ $now.format('dd/MM/yyyy HH:mm') }}\n🔗 Chat ID usuario: {{ $json.chat_id_usuario }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "wf05-n02",
+      "name": "Preparar Notificacion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_2_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 685128797,
+          "mode": "list",
+          "cachedResultName": "Derivaciones",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit#gid=685128797"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "derivacion_id": "={{ $('Preparar Notificacion').first().json.derivacion_id }}",
+            "chat_id": "={{ $('Preparar Notificacion').first().json.chat_id }}",
+            "nombre_cliente": "={{ $('Preparar Notificacion').first().json.nombre_cliente }}",
+            "motivo": "={{ $('Preparar Notificacion').first().json.motivo }}",
+            "resumen": "={{ $('Preparar Notificacion').first().json.resumen }}",
+            "timestamp": "={{ $('Preparar Notificacion').first().json.timestamp }}",
+            "estado": "={{ $('Preparar Notificacion').first().json.estado }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "derivacion_id",
+              "displayName": "derivacion_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre_cliente",
+              "displayName": "nombre_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "resumen",
+              "displayName": "resumen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "wf05-n04",
+      "name": "Registrar Derivacion en CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        784,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dr01",
+              "name": "status",
+              "value": "derivado",
+              "type": "string"
+            },
+            {
+              "id": "dr02",
+              "name": "mensaje",
+              "value": "He notificado a un agente humano de la agencia. Te contactarán a la brevedad. Mientras tanto, ¿hay algo más en lo que pueda ayudarte?",
+              "type": "string"
+            }
+          ],
+          "assignments[1]": {
+            "value": "Le avisé a un agente de la agencia. Te van a contactar a la brevedad. Mientras tanto, ¿hay algo más en lo que te pueda ayudar?"
+          }
+        },
+        "options": {}
+      },
+      "id": "wf05-n05",
+      "name": "Respuesta Derivacion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1040,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "laupro10@gmail.com",
+        "subject": "=URGENTE!",
+        "message": "={{ $json.mensaje_alerta }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        304
+      ],
+      "id": "83a9a859-dcad-4e39-991f-2f5e6c8fef7e",
+      "name": "Send a message",
+      "webhookId": "0b15db4f-d7c5-437e-bd5d-cf740d63f671",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "iAqFcM3HihvSuPF0",
+          "name": "Gmail account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger Entrada": {
+      "main": [
+        [
+          {
+            "node": "Preparar Notificacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Notificacion": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Derivacion en CRM": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Derivacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Registrar Derivacion en CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "ac80add7-d070-4519-9bd3-e6c46b6493fa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "oHBMFcO9UUn0L6gv",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T00:09:26.318Z",
+      "createdAt": "2026-03-10T00:09:26.318Z",
+      "id": "reZPu4ba3Sgnwgh9",
+      "name": "sub-workflow-1.1"
+    }
+  ]
+}

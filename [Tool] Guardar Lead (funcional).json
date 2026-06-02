@@ -1,0 +1,592 @@
+{
+  "name": "[Tool] Guardar Lead",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "wf03-n01",
+      "name": "Trigger Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "l01",
+              "name": "lead_id",
+              "value": "=LEAD-{{ $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "l02",
+              "name": "nombre",
+              "value": "={{ $json.nombre || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l03",
+              "name": "telefono",
+              "value": "={{ $json.telefono || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l04",
+              "name": "email",
+              "value": "={{ $json.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l05",
+              "name": "interes_operacion",
+              "value": "={{ $json.interes_operacion || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l06",
+              "name": "presupuesto_max",
+              "value": "={{ $json.presupuesto_max || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l07",
+              "name": "canal_origen",
+              "value": "WhatsApp",
+              "type": "string"
+            },
+            {
+              "id": "l08",
+              "name": "estado_lead",
+              "value": "Nuevo",
+              "type": "string"
+            },
+            {
+              "id": "l09",
+              "name": "fecha_creacion",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "l10",
+              "name": "ultima_interaccion",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "l11",
+              "name": "whatsapp_chat_id",
+              "value": "={{ $json.whatsapp_chat_id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l12",
+              "name": "whatsapp_username",
+              "value": "={{ $json.whatsapp_username || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l13",
+              "name": "interes_tipo_propiedad",
+              "value": "={{ $json.interes_tipo_propiedad || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l14",
+              "name": "interes_ubicacion",
+              "value": "={{ $json.interes_ubicacion || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l15",
+              "name": "presupuesto_min",
+              "value": "={{ $json.presupuesto_min || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "l16",
+              "name": "dormitorios_deseados",
+              "value": "={{ $json.dormitorios || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf03-n02",
+      "name": "Preparar Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_2_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1419014455,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit#gid=1419014455"
+        },
+        "options": {}
+      },
+      "id": "wf03-n03",
+      "name": "Leer Leads Existentes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        528,
+        304
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "function normalizarTelefono(tel) {\n  let t = String(tel || '').replace(/[\\s\\-()]/g, '');\n  // Quitar prefijo internacional argentino (+549, +54, 549, 54)\n  t = t.replace(/^\\+?549?/, '');\n  // Tomar últimos 10 dígitos\n  return t.slice(-10);\n}\n\nconst existingLeads = $input.all().map(item => item.json);\nconst nuevoLead = $('Preparar Lead').first().json;\n\nconst telefono = normalizarTelefono(nuevoLead.telefono);\nconst email = String(nuevoLead.email || '').toLowerCase().trim();\nconst chatId = String(nuevoLead.whatsapp_chat_id || '').trim();\n\nconst duplicado = existingLeads.some(lead => {\n  const telExistente = normalizarTelefono(lead.telefono);\n  const emailExistente = String(lead.email || '').toLowerCase().trim();\n  const chatIdExistente = String(lead.whatsapp_chat_id || '').trim();\n\n  const mismoChatId = chatId.length > 0 && chatIdExistente === chatId;\n  const mismoTelefono = telefono.length >= 8 && telExistente === telefono;\n  const mismoEmail = email.length > 5 && emailExistente === email;\n\n  return mismoChatId || mismoTelefono || mismoEmail;\n});\n\nreturn [{ json: { ...nuevoLead, _es_duplicado: duplicado } }];"
+      },
+      "id": "wf03-n04",
+      "name": "Verificar Duplicado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ $json._es_duplicado }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wf03-n05",
+      "name": "Es Duplicado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d01",
+              "name": "status",
+              "value": "duplicado",
+              "type": "string"
+            },
+            {
+              "id": "d02",
+              "name": "mensaje",
+              "value": "Este contacto ya estaba registrado en nuestro sistema.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf03-n06",
+      "name": "Respuesta Duplicado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1312,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M",
+          "mode": "list",
+          "cachedResultName": "Spreadsheet_2_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1419014455,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15dEcoh0TTY5B_gmOVx3Vx1z2vjdGlrYU20mh_Bwhz0M/edit#gid=1419014455"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ $json.lead_id }}",
+            "nombre": "={{ $json.nombre }}",
+            "telefono": "={{ $json.telefono }}",
+            "email": "={{ $json.email }}",
+            "interes_operacion": "={{ $json.interes_operacion }}",
+            "interes_tipo_propiedad": "={{ $json.interes_tipo_propiedad }}",
+            "interes_ubicacion": "={{ $json.interes_ubicacion }}",
+            "presupuesto_min": "={{ $json.presupuesto_min }}",
+            "presupuesto_max": "={{ $json.presupuesto_max }}",
+            "dormitorios_deseados": "={{ $json.dormitorios_deseados }}",
+            "canal_origen": "={{ $json.canal_origen }}",
+            "estado_lead": "={{ $json.estado_lead }}",
+            "fecha_creacion": "={{ $json.fecha_creacion }}",
+            "ultima_interaccion": "={{ $json.ultima_interaccion }}",
+            "whatsapp_chat_id": "={{ $json.whatsapp_chat_id }}",
+            "whatsapp_username": "={{ $json.whatsapp_username }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interes_operacion",
+              "displayName": "interes_operacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interes_tipo_propiedad",
+              "displayName": "interes_tipo_propiedad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "interes_ubicacion",
+              "displayName": "interes_ubicacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "presupuesto_min",
+              "displayName": "presupuesto_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "presupuesto_max",
+              "displayName": "presupuesto_max",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dormitorios_deseados",
+              "displayName": "dormitorios_deseados",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "canal_origen",
+              "displayName": "canal_origen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado_lead",
+              "displayName": "estado_lead",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ultima_interaccion",
+              "displayName": "ultima_interaccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "whatsapp_chat_id",
+              "displayName": "whatsapp_chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "whatsapp_username",
+              "displayName": "whatsapp_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "wf03-n07",
+      "name": "Guardar Lead en CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1312,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "hDyO1sKn6qVg22Uz",
+          "name": "Google Sheets account - pruebas"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ok01",
+              "name": "status",
+              "value": "guardado",
+              "type": "string"
+            },
+            {
+              "id": "ok02",
+              "name": "lead_id",
+              "value": "={{ $('Preparar Lead').first().json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ok03",
+              "name": "mensaje",
+              "value": "=Lead guardado correctamente. ID: {{ $('Preparar Lead').first().json.lead_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf03-n08",
+      "name": "Respuesta Lead Guardado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        400
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger Entrada": {
+      "main": [
+        [
+          {
+            "node": "Preparar Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Lead": {
+      "main": [
+        [
+          {
+            "node": "Leer Leads Existentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer Leads Existentes": {
+      "main": [
+        [
+          {
+            "node": "Verificar Duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Duplicado": {
+      "main": [
+        [
+          {
+            "node": "Es Duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es Duplicado": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guardar Lead en CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar Lead en CRM": {
+      "main": [
+        [
+          {
+            "node": "Respuesta Lead Guardado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "7061541b-ecbc-497b-bab1-7d3002125f75",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "33fc3bc0899a927842d25ded5122b6860b0fbdce8b5860b0fcd355b42df2e878"
+  },
+  "id": "cWEPTfbP5jVFIgfo",
+  "tags": [
+    {
+      "updatedAt": "2026-03-10T00:09:26.318Z",
+      "createdAt": "2026-03-10T00:09:26.318Z",
+      "id": "reZPu4ba3Sgnwgh9",
+      "name": "sub-workflow-1.1"
+    }
+  ]
+}
