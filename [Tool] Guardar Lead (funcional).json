@@ -156,7 +156,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hDyO1sKn6qVg22Uz",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Sheets account - pruebas"
         }
       },
@@ -451,7 +451,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hDyO1sKn6qVg22Uz",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Sheets account - pruebas"
         }
       },

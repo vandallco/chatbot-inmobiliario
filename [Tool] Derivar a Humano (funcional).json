@@ -191,7 +191,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hDyO1sKn6qVg22Uz",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Sheets account - pruebas"
         }
       },
@@ -231,7 +231,7 @@
     },
     {
       "parameters": {
-        "sendTo": "laupro10@gmail.com",
+        "sendTo": "REPLACE_WITH_AGENT_EMAIL@example.com",
         "subject": "=URGENTE!",
         "message": "={{ $json.mensaje_alerta }}",
         "options": {
@@ -246,10 +246,10 @@
       ],
       "id": "83a9a859-dcad-4e39-991f-2f5e6c8fef7e",
       "name": "Send a message",
-      "webhookId": "0b15db4f-d7c5-437e-bd5d-cf740d63f671",
+      "webhookId": "REPLACE_WITH_WEBHOOK_ID",
       "credentials": {
         "gmailOAuth2": {
-          "id": "iAqFcM3HihvSuPF0",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Gmail account - pruebas"
         }
       },

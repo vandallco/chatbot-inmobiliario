@@ -126,9 +126,9 @@
         "operation": "getAll",
         "calendar": {
           "__rl": true,
-          "value": "axesociety1@gmail.com",
+          "value": "REPLACE_WITH_YOUR_EMAIL@example.com",
           "mode": "list",
-          "cachedResultName": "axesociety1@gmail.com"
+          "cachedResultName": "REPLACE_WITH_YOUR_EMAIL@example.com"
         },
         "limit": 10,
         "options": {
@@ -147,7 +147,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "oxpynsiECuhqCh7D",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Calendar account - pruebas"
         }
       },
@@ -236,9 +236,9 @@
       "parameters": {
         "calendar": {
           "__rl": true,
-          "value": "axesociety1@gmail.com",
+          "value": "REPLACE_WITH_YOUR_EMAIL@example.com",
           "mode": "list",
-          "cachedResultName": "axesociety1@gmail.com"
+          "cachedResultName": "REPLACE_WITH_YOUR_EMAIL@example.com"
         },
         "start": "={{ $json.fecha_hora }}",
         "end": "={{ $json.endDateTime }}",
@@ -257,7 +257,7 @@
       ],
       "credentials": {
         "googleCalendarOAuth2Api": {
-          "id": "oxpynsiECuhqCh7D",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Calendar account - pruebas"
         }
       },
@@ -456,7 +456,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hDyO1sKn6qVg22Uz",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Sheets account - pruebas"
         }
       },
@@ -674,7 +674,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hDyO1sKn6qVg22Uz",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Google Sheets account - pruebas"
         }
       },

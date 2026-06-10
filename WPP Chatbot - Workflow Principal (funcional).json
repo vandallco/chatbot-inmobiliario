@@ -384,7 +384,7 @@
       "name": "Postgres Chat Memory",
       "credentials": {
         "postgres": {
-          "id": "r67eLz8QZ2544Buu",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Postgres account"
         }
       }
@@ -405,7 +405,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "r67eLz8QZ2544Buu",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Postgres account"
         }
       }
@@ -422,7 +422,7 @@
         1440,
         -528
       ],
-      "webhookId": "3f430ea7-0dc6-42d0-adc9-a21722b04f17"
+      "webhookId": "REPLACE_WITH_WEBHOOK_ID"
     },
     {
       "parameters": {
@@ -440,7 +440,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "r67eLz8QZ2544Buu",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Postgres account"
         }
       }
@@ -529,7 +529,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "r67eLz8QZ2544Buu",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Postgres account"
         }
       }
@@ -550,7 +550,7 @@
       ],
       "credentials": {
         "postgres": {
-          "id": "r67eLz8QZ2544Buu",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Postgres account"
         }
       }
@@ -738,7 +738,7 @@
       "name": "Transcribir audio",
       "credentials": {
         "openAiApi": {
-          "id": "G27QEyPtZvR9ezuo",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "OpenAi account"
         }
       }
@@ -804,7 +804,7 @@
       ],
       "id": "16a8960c-8563-4456-b165-099fcdc0f6e9",
       "name": "Webhook",
-      "webhookId": "5e86dd06-c15a-40ab-8157-ae7f310926dc"
+      "webhookId": "REPLACE_WITH_WEBHOOK_ID"
     },
     {
       "parameters": {
@@ -989,7 +989,7 @@
       "waitBetweenTries": 1000,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "lib4JmtRhgC6xxRj",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Chatwoot API"
         }
       }
@@ -1136,7 +1136,7 @@
       "waitBetweenTries": 1000,
       "credentials": {
         "httpHeaderAuth": {
-          "id": "lib4JmtRhgC6xxRj",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "Chatwoot API"
         }
       },
@@ -1299,7 +1299,7 @@
       "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
-          "id": "G27QEyPtZvR9ezuo",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "OpenAi account"
         }
       }
@@ -1324,7 +1324,7 @@
       ],
       "credentials": {
         "openAiApi": {
-          "id": "G27QEyPtZvR9ezuo",
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
           "name": "OpenAi account"
         }
       }
