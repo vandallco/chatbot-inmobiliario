@@ -1405,7 +1405,7 @@
               "sendTime": "2026-03-14T19:47:08.000Z",
               "type": "audio",
               "audio": {
-                "link": "https://api.ycloud.com/v2/whatsapp/media/download/1313232347285806?sig=t%3D1773517628%2Cs%3Dba99054e75a88a8a28debda1f13e61fdc99030a017427ba9242ef07f21478f24&payload=eyJpZCI6IjEzMTMyMzIzNDcyODU4MDYiLCJ3YWJhSWQiOiIzMDY2NzQxNTIwMTc5NjE5Iiwid2FtaWQiOiJ3YW1pZC5IQmdOTlRRNU16ZzNNelF4TmprM09SVUNBQklZSUVGRFJFSXlNamhDUVRVNVJrSkdPVEl4UkRBMk1qQTNSa1E0T0VZNE5UY3lBQT09IiwibWltZVR5cGUiOiJhdWRpby9vZ2c7IGNvZGVjcz1vcHVzIiwic2hhMjU2IjoibStHM1k3b1MwL05icU9Pem05ZDJDMXpGWmdvaVgvRGh4NW5hN0hacFBNST0ifQ",
+                "link": "https://api.ycloud.com/v2/whatsapp/media/download/EXAMPLE_MEDIA_ID?sig=EXAMPLE_SIG&payload=EXAMPLE_PAYLOAD",
                 "id": "1313232347285806",
                 "sha256": "m+G3Y7oS0/NbqOOzm9d2C1zFZgoiX/Dhx5na7HZpPMI=",
                 "mime_type": "audio/ogg; codecs=opus",
