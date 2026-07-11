@@ -64,3 +64,18 @@ WF-09 Recordatorio de Visitas          — cron job que envía recordatorio 2-3h
 ## Diseño multi-tenant
 
 La arquitectura está pensada para ser replicada por cliente. Para desplegar en una nueva agencia: duplicar los 7 workflows principales, actualizar credenciales y placeholders, activar el webhook.
+
+## 🔒 Seguridad
+
+Al automatizar conversaciones reales con datos personales de clientes, el diseño prioriza
+el manejo seguro de credenciales y datos:
+
+- **Sin API keys ni tokens hardcodeados** — todas las credenciales (OpenAI, Google, WhatsApp)
+  se resuelven vía el **credential store de n8n**, referenciadas por id, nunca escritas en los workflows.
+- **Webhook con path UUID no adivinable** — evita el descubrimiento por fuerza bruta del endpoint de entrada.
+- **Principio de menor privilegio** — cada sub-workflow (buscar propiedades, guardar lead, agendar…)
+  tiene una única responsabilidad y acceso acotado, en lugar de un workflow monolítico con acceso total.
+- **Manejo de PII** — los datos de contacto de los leads se procesan por un flujo dedicado hacia el CRM,
+  con derivación a un humano cuando corresponde.
+
+> Sección documentada por el autor como parte de su formación en ciberseguridad (perfil SOC / Blue Team).
